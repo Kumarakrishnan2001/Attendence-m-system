@@ -1,23 +1,35 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState } from "react";
+import Navbar from "./components/Navbar";
+import Register from "./components/Register";
+import Login from "./components/Login";
+import Dashboard from "./components/Dashboard";
+
+
 
 function App() {
+  const [page, setPage] = useState("register");
+  const [token, setToken] = useState(localStorage.getItem("token") || "");
+  const [userRole, setUserRole] = useState("");
+
+  const saveToken = (t, r) => {
+    setToken(t);
+    setUserRole(r);
+    localStorage.setItem("token", t);
+  };
+
+  const logout = () => {
+    setToken("");
+    setUserRole("");
+    localStorage.removeItem("token");
+    setPage("login");
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+      <Navbar setPage={setPage} token={token} logout={logout} />
+      {page === "register" && <Register setPage={setPage} />}
+      {page === "login" && <Login setPage={setPage} saveToken={saveToken} />}
+      {page === "dashboard" && token && <Dashboard token={token} userRole={userRole} logout={logout} />}
     </div>
   );
 }
